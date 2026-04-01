@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dis-A-Knee+</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --green:#1ce783;--black:#0a0a0a;
+  --surface:#111;--surface2:#1a1a1a;--surface3:#222;--surface4:#2a2a2a;
+  --text:#f0f0f0;--muted:#888;--card-w:200px;
+}
+body{background:var(--black);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ════ SHARED OVERLAY BASE ════ */
+.screen{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#0a0a0a;}
+.screen.hidden{display:none!important;}
+.big-logo{font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--green);letter-spacing:3px;margin-bottom:6px;}
+.big-logo span{color:#fff;}
+.screen-sub{font-size:14px;color:var(--muted);margin-bottom:36px;text-align:center;}
+
+/* ════ PROFILE SELECT ════ */
+#profile-select-screen{gap:0;}
+.profile-grid{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:600px;margin-bottom:36px;}
+.profile-tile{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;}
+.profile-avatar{width:88px;height:88px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;border:3px solid transparent;transition:border-color .2s,transform .15s;position:relative;overflow:hidden;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.profile-avatar .av-emoji{position:relative;z-index:1;}
+.profile-tile:hover .profile-avatar{border-color:var(--green);transform:scale(1.06);}
+.profile-tile-name{font-size:14px;font-weight:600;color:#ccc;max-width:88px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.profile-tile-lock{position:absolute;bottom:5px;right:5px;font-size:13px;background:rgba(0,0,0,.6);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;}
+.add-profile-tile .profile-avatar{background:var(--surface2);border:2px dashed var(--surface3);font-size:28px;color:var(--muted);}
+.add-profile-tile:hover .profile-avatar{border-color:var(--green);color:var(--green);}
+.manage-profiles-btn{background:none;border:1.5px solid var(--surface3);color:var(--muted);padding:10px 24px;border-radius:8px;font-size:14px;cursor:pointer;transition:all .2s;}
+.manage-profiles-btn:hover{border-color:var(--green);color:var(--green);}
+
+/* ════ PIN SCREEN ════ */
+#pin-screen{gap:0;}
+.pin-back-btn{position:absolute;top:24px;left:24px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:color .2s;}
+.pin-back-btn:hover{color:var(--green);}
+.pin-avatar-wrap{width:72px;height:72px;border-radius:12px;overflow:hidden;margin-bottom:16px;display:flex;align-items:center;justify-content:center;font-size:28px;border:2px solid var(--surface3);}
+.pin-avatar-wrap img{width:100%;height:100%;object-fit:cover;}
+.pin-name{font-size:20px;font-weight:700;margin-bottom:4px;}
+.pin-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.pin-dots{display:flex;gap:14px;margin-bottom:8px;}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);transition:all .2s;}
+.pin-dot.filled{background:var(--green);border-color:var(--green);}
+.pin-dot.error{background:#e74c3c;border-color:#e74c3c;}
+.pin-error{color:#e74c3c;font-size:13px;min-height:20px;font-weight:500;margin-bottom:16px;text-align:center;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,68px);gap:11px;}
+.pin-key{width:68px;height:68px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--surface3);color:#fff;font-size:20px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s;display:flex;align-items:center;justify-content:center;}
+.pin-key:hover{background:var(--surface3);}
+.pin-key:active{transform:scale(.93);}
+.pin-key.red{background:#c0392b;border-color:#c0392b;}
+.pin-skip{margin-top:18px;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;transition:color .2s;}
+.pin-skip:hover{color:var(--green);}
+
+/* ════ MANAGE PROFILES ════ */
+#manage-screen{gap:0;padding:40px 20px;}
+.manage-inner{width:min(580px,96vw);display:flex;flex-direction:column;gap:12px;}
+.manage-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.manage-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;}
+.manage-done-btn{background:var(--green);color:#000;border:none;padding:9px 22px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
+.manage-done-btn:hover{background:#15c96e;}
+.manage-row{background:var(--surface2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;border:1.5px solid var(--surface3);}
+.mrow-avatar{width:52px;height:52px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;position:relative;}
+.mrow-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.mrow-avatar .av-em{position:relative;z-index:1;}
+.mrow-info{flex:1;min-width:0;}
+.mrow-name-input{background:var(--surface3);border:1.5px solid transparent;border-radius:7px;padding:6px 10px;color:#fff;font-size:15px;font-weight:600;width:100%;outline:none;transition:border-color .2s;font-family:inherit;}
+.mrow-name-input:focus{border-color:var(--green);}
+.mrow-pin-row{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap;}
+.mrow-pin-label{font-size:12px;color:var(--muted);}
+.mrow-pin-input{background:var(--surface3);border:1.5px solid transparent;border-radius:6px;padding:5px 9px;color:#fff;font-size:13px;width:80px;outline:none;letter-spacing:3px;transition:border-color .2s;font-family:inherit;}
+.mrow-pin-input:focus{border-color:var(--green);}
+.mrow-pin-toggle{font-size:12px;color:var(--green);background:none;border:none;cursor:pointer;padding:0;}
+.mrow-color-row{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;}
+.color-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s;}
+.color-swatch:hover,.color-swatch.active{border-color:#fff;transform:scale(1.2);}
+.mrow-avatar-upload{display:flex;align-items:center;gap:6px;margin-top:7px;}
+.av-upload-btn{background:var(--surface3);border:none;color:var(--green);padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer;transition:background .2s;}
+.av-upload-btn:hover{background:var(--surface4);}
+.av-upload-input{display:none;}
+.mrow-del{background:none;border:none;color:#555;font-size:18px;cursor:pointer;padding:4px;transition:color .2s;flex-shrink:0;}
+.mrow-del:hover{color:#e74c3c;}
+.add-profile-btn{background:var(--surface2);border:2px dashed var(--surface3);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;transition:all .2s;}
+.add-profile-btn:hover{border-color:var(--green);color:var(--green);}
+
+/* ════ NAV ════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 32px;height:64px;display:flex;align-items:center;gap:28px;background:linear-gradient(to bottom,rgba(0,0,0,.95),transparent);}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--green);letter-spacing:2px;text-decoration:none;flex-shrink:0;}
+.logo span{color:#fff;}
+.nav-links{display:flex;gap:18px;list-style:none;}
+.nav-links a{color:var(--text);text-decoration:none;font-size:14px;font-weight:500;opacity:.8;transition:opacity .2s;}
+.nav-links a:hover{opacity:1;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.search-btn{background:none;border:none;cursor:pointer;color:var(--text);opacity:.8;font-size:18px;}
+.nav-profile-btn{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1.5px solid var(--surface3);border-radius:8px;padding:5px 10px 5px 5px;cursor:pointer;transition:border-color .2s;}
+.nav-profile-btn:hover{border-color:var(--green);}
+.nav-av{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;overflow:hidden;position:relative;flex-shrink:0;}
+.nav-av img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.nav-av .av-em{position:relative;z-index:1;}
+.nav-profile-name{font-size:13px;font-weight:600;color:#fff;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.switch-btn{background:none;border:1.5px solid var(--surface3);border-radius:6px;padding:5px 10px;color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s;}
+.switch-btn:hover{border-color:var(--green);color:var(--green);}
+.lock-btn{background:none;border:1.5px solid var(--surface3);border-radius:6px;padding:5px 10px;color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s;}
+.lock-btn:hover{border-color:#e74c3c;color:#e74c3c;}
+
+/* ════ HERO ════ */
+.hero{position:relative;height:85vh;min-height:500px;display:flex;align-items:flex-end;padding:0 60px 80px;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a1a0a 0%,#0d2a0d 40%,#0a0a0a 100%);}
+.hero-art{position:absolute;right:0;top:0;bottom:0;width:60%;background:linear-gradient(to left,transparent,var(--black)),repeating-linear-gradient(45deg,rgba(28,231,131,.03) 0,rgba(28,231,131,.03) 1px,transparent 0,transparent 50%);background-size:auto,20px 20px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#000;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:5px 12px;border-radius:4px;margin-bottom:16px;text-transform:uppercase;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,7vw,96px);line-height:.95;color:#fff;margin-bottom:16px;letter-spacing:1px;}
+.hero-title em{color:var(--green);font-style:normal;}
+.hero-meta{display:flex;align-items:center;gap:12px;margin-bottom:20px;font-size:13px;color:var(--muted);}
+.hero-meta .rating{background:var(--green);color:#000;font-weight:700;padding:2px 7px;border-radius:3px;font-size:11px;}
+.hero-desc{font-size:15px;color:#bbb;max-width:460px;line-height:1.6;margin-bottom:28px;}
+.hero-btns{display:flex;gap:12px;}
+.btn-play{background:var(--green);color:#000;border:none;padding:12px 26px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:transform .15s,background .15s;}
+.btn-play:hover{background:#15c96e;transform:scale(1.03);}
+.btn-info{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.2);padding:12px 26px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;backdrop-filter:blur(8px);transition:background .2s;}
+.btn-info:hover{background:rgba(255,255,255,.2);}
+.hero-content{position:relative;z-index:2;}
+
+/* ════ SECTIONS ════ */
+.section{padding:28px 40px;}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1px;color:#fff;}
+.see-all{font-size:13px;color:var(--green);text-decoration:none;font-weight:600;}
+.see-all:hover{opacity:.8;}
+.carousel{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:var(--green) var(--surface2);}
+.carousel::-webkit-scrollbar{height:4px;}
+.carousel::-webkit-scrollbar-track{background:var(--surface2);}
+.carousel::-webkit-scrollbar-thumb{background:var(--green);border-radius:99px;}
+.cats{display:flex;gap:9px;flex-wrap:wrap;padding:0 40px 24px;}
+.cat{padding:7px 16px;border-radius:99px;border:1.5px solid var(--surface3);background:var(--surface2);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--text);}
+.cat:hover,.cat.active{background:var(--green);color:#000;border-color:var(--green);}
+
+/* ════ CARD ════ */
+.card{flex-shrink:0;width:var(--card-w);cursor:pointer;position:relative;border-radius:10px;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:scale(1.05);box-shadow:0 12px 40px rgba(0,0,0,.6);}
+.card-wide{width:280px;}
+.card-face{width:100%;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.card-face img.thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.emoji-fb{position:relative;z-index:1;font-size:34px;}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 60%);opacity:0;transition:opacity .2s;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;z-index:2;}
+.card:hover .card-overlay{opacity:1;}
+.card-label{font-size:11px;font-weight:700;color:var(--green);letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px;}
+.card-name{font-size:13px;font-weight:600;color:#fff;line-height:1.2;}
+.play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;background:rgba(28,231,131,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;z-index:3;}
+.card:hover .play-btn{opacity:1;}
+.upload-icon{position:absolute;top:7px;right:7px;width:26px;height:26px;background:rgba(0,0,0,.7);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s;z-index:4;font-size:12px;cursor:pointer;}
+.card:hover .upload-icon{opacity:1;}
+.upload-icon:hover{background:var(--green)!important;}
+.upload-input{display:none;}
+.progress-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.15);z-index:2;}
+.progress-fill{height:100%;background:var(--green);}
+.new-badge{position:absolute;top:7px;left:7px;background:var(--green);color:#000;font-size:9px;font-weight:800;padding:3px 7px;border-radius:4px;letter-spacing:.5px;text-transform:uppercase;z-index:3;}
+
+/* ════ FOOTER ════ */
+footer{padding:36px 40px;border-top:1px solid var(--surface3);margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--green);letter-spacing:2px;}
+.footer-logo span{color:#555;}
+.footer-links{display:flex;gap:18px;}
+.footer-links a{font-size:12px;color:var(--muted);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--green);}
+.footer-copy{font-size:11px;color:#444;}
+
+/* ════ MODAL ════ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-bg.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:16px;width:min(540px,92vw);overflow:hidden;transform:scale(.95);transition:transform .25s;}
+.modal-bg.open .modal{transform:scale(1);}
+.modal-art{height:230px;background:linear-gradient(135deg,#0d2a15,#0a1a1a);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.modal-art img.mimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.modal-art-emoji{font-family:'Bebas Neue',sans-serif;font-size:46px;color:var(--green);opacity:.3;letter-spacing:4px;position:relative;z-index:1;}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:3;}
+.modal-body{padding:22px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:27px;margin-bottom:7px;}
+.modal-meta{font-size:12px;color:var(--muted);margin-bottom:11px;display:flex;gap:10px;flex-wrap:wrap;}
+.modal-desc{font-size:14px;color:#bbb;line-height:1.6;margin-bottom:14px;}
+.modal-link-row{display:flex;gap:8px;margin-bottom:18px;}
+.modal-link-input{flex:1;background:var(--surface2);border:1.5px solid var(--surface3);border-radius:8px;padding:8px 11px;color:#fff;font-size:13px;outline:none;transition:border-color .2s;min-width:0;font-family:inherit;}
+.modal-link-input:focus{border-color:var(--green);}
+.modal-link-input::placeholder{color:var(--muted);}
+.modal-save-btn{background:var(--surface3);border:none;color:var(--green);padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s;}
+.modal-save-btn:hover{background:var(--green);color:#000;}
+.modal-play-btn{width:100%;background:var(--green);color:#000;border:none;padding:13px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;margin-bottom:8px;}
+.modal-play-btn:hover{background:#15c96e;}
+.modal-link-btn{width:100%;background:var(--surface2);color:var(--green);border:1.5px solid var(--surface3);padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:none;}
+.modal-link-btn:hover{background:var(--surface3);}
+.modal-link-btn.visible{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PROFILE SELECT SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="profile-select-screen">
+  <div class="big-logo" style="margin-bottom:6px">Dis-A-<span>Knee</span>+</div>
+  <div class="screen-sub">Who's watching?</div>
+  <div class="profile-grid" id="profile-grid"></div>
+  <button class="manage-profiles-btn" onclick="showManage()">⚙️ Manage Profiles</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     PIN SCREEN
+══════════════════════════════════════ -->
+<div class="screen hidden" id="pin-screen">
+  <button class="pin-back-btn" onclick="backToProfiles()">← Back</button>
+  <div class="pin-avatar-wrap" id="pin-av"></div>
+  <div class="pin-name" id="pin-name"></div>
+  <div class="pin-sub">Enter PIN to unlock</div>
+  <div class="pin-dots">
+    <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-error" id="pin-error"></div>
+  <div class="pin-pad">
+    <button class="pin-key" onclick="pinPress('1')">1</button>
+    <button class="pin-key" onclick="pinPress('2')">2</button>
+    <button class="pin-key" onclick="pinPress('3')">3</button>
+    <button class="pin-key" onclick="pinPress('4')">4</button>
+    <button class="pin-key" onclick="pinPress('5')">5</button>
+    <button class="pin-key" onclick="pinPress('6')">6</button>
+    <button class="pin-key" onclick="pinPress('7')">7</button>
+    <button class="pin-key" onclick="pinPress('8')">8</button>
+    <button class="pin-key" onclick="pinPress('9')">9</button>
+    <div></div>
+    <button class="pin-key" onclick="pinPress('0')">0</button>
+    <button class="pin-key red" onclick="pinBack()">⌫</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MANAGE PROFILES SCREEN
+══════════════════════════════════════ -->
+<div class="screen hidden" id="manage-screen" style="overflow-y:auto;padding:40px 20px;justify-content:flex-start;padding-top:60px;">
+  <div class="manage-inner">
+    <div class="manage-hdr">
+      <div class="manage-title">Manage Profiles</div>
+      <button class="manage-done-btn" onclick="saveMgr()">Done</button>
+    </div>
+    <div id="mgr-list"></div>
+    <button class="add-profile-btn" onclick="addProfile()">＋ Add Profile</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════ -->
+<div id="app" style="display:none">
+
+<nav>
+  <a class="logo" href="#" onclick="return false">Dis-A-<span>Knee</span>+</a>
+  <ul class="nav-links">
+    <li><a href="#" target="_blank" style="color:var(--green)">Home</a></li>
+    <li><a href="#" target="_blank">Movies</a></li>
+    <li><a href="#" target="_blank">Shows</a></li>
+    <li><a href="#" target="_blank">Originals</a></li>
+    <li><a href="#" target="_blank">Watchlist</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="search-btn">⌕</button>
+    <button class="switch-btn" onclick="switchProfile()">⇄ Switch</button>
+    <button class="lock-btn" onclick="lockCurrent()">🔒 Lock</button>
+    <div class="nav-profile-btn" onclick="switchProfile()">
+      <div class="nav-av" id="nav-av"></div>
+      <span class="nav-profile-name" id="nav-name"></span>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-art"></div>
+  <div class="hero-content">
+    <div class="hero-badge">⚡ Dis-A-Knee Original</div>
+    <div class="hero-title">The <em>Kneecap</em><br>Chronicles</div>
+    <div class="hero-meta">
+      <span class="rating">TV-14</span>
+      <span>2026</span><span>·</span><span>3 Seasons</span><span>·</span><span>Action · Comedy</span>
+    </div>
+    <div class="hero-desc">When a rogue cartoon knee gains sentience and escapes from the body it was trapped in, chaos ensues across the kingdom of Boneland. An instant classic. Probably.</div>
+    <div class="hero-btns">
+      <button class="btn-play" onclick="openModal(0)">▶ Play</button>
+      <button class="btn-info" onclick="openModal(0)">ⓘ More Info</button>
+    </div>
+  </div>
+</div>
+
+<div class="cats">
+  <div class="cat active" onclick="setCat(this)">All</div>
+  <div class="cat" onclick="setCat(this)">Kneemations</div>
+  <div class="cat" onclick="setCat(this)">Live Action</div>
+  <div class="cat" onclick="setCat(this)">Knee-Pixar</div>
+  <div class="cat" onclick="setCat(this)">Marvel Joints</div>
+  <div class="cat" onclick="setCat(this)">Star Kneers</div>
+  <div class="cat" onclick="setCat(this)">Nat Knee Geo</div>
+</div>
+
+<div class="section">
+  <div class="section-hdr"><div class="section-title">Continue Watching</div><a class="see-all" href="#" target="_blank">See All</a></div>
+  <div class="carousel" id="cw-row"></div>
+</div>
+<div class="section">
+  <div class="section-hdr"><div class="section-title">🔥 Trending on Dis-A-Knee+</div><a class="see-all" href="#" target="_blank">See All</a></div>
+  <div class="carousel" id="trending-row"></div>
+</div>
+<div class="section">
+  <div class="section-hdr"><div class="section-title">✨ New Releases</div><a class="see-all" href="#" target="_blank">See All</a></div>
+  <div class="carousel" id="new-row"></div>
+</div>
+<div class="section">
+  <div class="section-hdr"><div class="section-title">⚡ Dis-A-Knee Originals</div><a class="see-all" href="#" target="_blank">See All</a></div>
+  <div class="carousel" id="orig-row"></div>
+</div>
+
+<footer>
+  <div class="footer-logo">Dis-A-<span>Knee</span>+</div>
+  <div class="footer-links">
+    <a href="#" target="_blank">Privacy</a><a href="#" target="_blank">Terms</a>
+    <a href="#" target="_blank">Help</a><a href="#" target="_blank">Devices</a>
+  </div>
+  <div class="footer-copy">© 2026 Dis-A-Knee Corp.</div>
+</footer>
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════
+     SHOW MODAL
+══════════════════════════════════════ -->
+<div class="modal-bg" id="modal" onclick="bgClose(event)">
+  <div class="modal">
+    <div class="modal-art" id="modal-art">
+      <div class="modal-art-emoji" id="modal-emoji">🦵+</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-meta" id="modal-meta"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+      <div class="modal-link-row">
+        <input class="modal-link-input" id="modal-link-input" type="url" placeholder="Paste a link (opens in new tab)…">
+        <button class="modal-save-btn" onclick="saveLink()">Save</button>
+      </div>
+      <button class="modal-play-btn">▶ Play Now</button>
+      <button class="modal-link-btn" id="modal-link-btn" onclick="openLink()">🔗 Open Link in New Tab</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// PROFILES DATA
+// ══════════════════════════════════════
+const PALETTE = ['#1a3a5c','#3a1a5c','#1a5c2a','#5c3a1a','#5c1a1a','#1a5c5c','#4a3a1a'];
+const DEFAULT_PROFILES = [
+  {id:'p1', name:'Broskie',  emoji:'🦵', color:'#1a3a5c', pin:'4111', img:null, imgs:{}, links:{}},
+  {id:'p2', name:'Guest',    emoji:'🦴', color:'#3a1a5c', pin:'',     img:null, imgs:{}, links:{}},
+  {id:'p3', name:'Kids',     emoji:'⭐', color:'#1a5c2a', pin:'0000', img:null, imgs:{}, links:{}},
+];
+
+let profiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+let activeProfileId = null;
+let pinTarget = null; // profile id being unlocked
+let pinBuf = '';
+
+// ══════════════════════════════════════
+// SHOWS DATA
+// ══════════════════════════════════════
+const shows=[
+  {name:"Kneecap Chronicles",label:"Series",genre:"Action",year:"2026",e:"🦵"},
+  {name:"The Bone Zone",label:"Original",genre:"Comedy",year:"2026",e:"🦴"},
+  {name:"Patella Palace",label:"Series",genre:"Fantasy",year:"2025",e:"⭐"},
+  {name:"Ligament Love",label:"Movie",genre:"Romance",year:"2026",e:"🎬"},
+  {name:"Tendon Town",label:"Series",genre:"Drama",year:"2025",e:"🎭"},
+  {name:"ACL Academy",label:"Original",genre:"Sports",year:"2026",e:"🏆"},
+  {name:"Meniscus Mayhem",label:"Movie",genre:"Action",year:"2026",e:"🚀"},
+  {name:"Tibula Tales",label:"Series",genre:"Adventure",year:"2025",e:"🌿"},
+  {name:"Fibula Fever",label:"Original",genre:"Thriller",year:"2026",e:"💎"},
+  {name:"Joint Journey",label:"Movie",genre:"Sci-Fi",year:"2025",e:"🎪"},
+  {name:"Cartilage Crew",label:"Series",genre:"Comedy",year:"2026",e:"🦵"},
+  {name:"Synovial Stories",label:"Original",genre:"Drama",year:"2026",e:"🦴"},
+];
+const BG=['#0d2a15','#0a1a2a','#1a0d2a','#2a0d0d','#0d1a2a','#1a2a0d','#2a1a0d'];
+
+let curModalIdx = null;
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function getProfile(id){ return profiles.find(p=>p.id===id); }
+function activeProfile(){ return getProfile(activeProfileId); }
+function showScreen(id){
+  ['profile-select-screen','pin-screen','manage-screen'].forEach(s=>{
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById('app').style.display='none';
+  if(id==='app') document.getElementById('app').style.display='block';
+  else document.getElementById(id).classList.remove('hidden');
+}
+function avatarHTML(p, size=28){
+  if(p.img) return `<img src="${p.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"><span style="display:none">${p.emoji}</span>`;
+  return `<span class="av-em" style="font-size:${Math.round(size*.55)}px">${p.emoji}</span>`;
+}
+
+// ══════════════════════════════════════
+// PROFILE SELECT
+// ══════════════════════════════════════
+function renderProfileSelect(){
+  const grid = document.getElementById('profile-grid');
+  grid.innerHTML='';
+  profiles.forEach(p=>{
+    const tile = document.createElement('div');
+    tile.className='profile-tile';
+    tile.innerHTML=`
+      <div class="profile-avatar" style="background:${p.color};">
+        ${p.img?`<img src="${p.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">`:
+        `<span class="av-emoji" style="position:relative;z-index:1;font-size:32px">${p.emoji}</span>`}
+        ${p.pin?'<div class="profile-tile-lock">🔒</div>':''}
+      </div>
+      <div class="profile-tile-name">${p.name}</div>
+    `;
+    tile.onclick=()=>selectProfile(p.id);
+    grid.appendChild(tile);
+  });
+  // add tile
+  const add=document.createElement('div');
+  add.className='profile-tile add-profile-tile';
+  add.innerHTML=`<div class="profile-avatar"><span style="font-size:28px;position:relative;z-index:1">＋</span></div><div class="profile-tile-name" style="color:var(--muted)">Add</div>`;
+  add.onclick=()=>{showManage();addProfile();};
+  grid.appendChild(add);
+  showScreen('profile-select-screen');
+}
+
+function selectProfile(id){
+  const p=getProfile(id);
+  if(!p) return;
+  if(p.pin){
+    pinTarget=id; pinBuf='';
+    syncPinDots();
+    document.getElementById('pin-name').textContent=p.name;
+    document.getElementById('pin-error').textContent='';
+    // avatar
+    const av=document.getElementById('pin-av');
+    av.style.background=p.color;
+    av.innerHTML=p.img?`<img src="${p.img}" alt="" style="width:100%;height:100%;object-fit:cover;">`:`<span style="font-size:28px">${p.emoji}</span>`;
+    showScreen('pin-screen');
+  } else {
+    launchApp(id);
+  }
+}
+
+function launchApp(id){
+  activeProfileId=id;
+  const p=getProfile(id);
+  // update nav
+  const navAv=document.getElementById('nav-av');
+  navAv.style.background=p.color;
+  navAv.innerHTML=p.img?`<img src="${p.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"><span style="display:none"></span>`:`<span class="av-em" style="font-size:14px">${p.emoji}</span>`;
+  document.getElementById('nav-name').textContent=p.name;
+  buildAllRows();
+  showScreen('app');
+  window.scrollTo(0,0);
+}
+
+function switchProfile(){ renderProfileSelect(); }
+function lockCurrent(){
+  activeProfileId=null;
+  renderProfileSelect();
+}
+function backToProfiles(){ pinBuf=''; renderProfileSelect(); }
+
+// ══════════════════════════════════════
+// PIN
+// ══════════════════════════════════════
+function pinPress(d){
+  if(pinBuf.length>=4)return;
+  pinBuf+=d; syncPinDots();
+  if(pinBuf.length===4) setTimeout(checkPin,130);
+}
+function pinBack(){pinBuf=pinBuf.slice(0,-1);syncPinDots();document.getElementById('pin-error').textContent='';}
+function syncPinDots(){
+  for(let i=0;i<4;i++){
+    const el=document.getElementById('pd'+i);
+    el.classList.toggle('filled',i<pinBuf.length);
+    el.classList.remove('error');
+  }
+}
+function checkPin(){
+  const p=getProfile(pinTarget);
+  if(!p) return;
+  if(pinBuf===p.pin){
+    launchApp(pinTarget);
+  } else {
+    for(let i=0;i<4;i++) document.getElementById('pd'+i).classList.add('error');
+    document.getElementById('pin-error').textContent='Wrong PIN — try again 🚫';
+    setTimeout(()=>{pinBuf='';syncPinDots();document.getElementById('pin-error').textContent='';},950);
+  }
+}
+
+// ══════════════════════════════════════
+// MANAGE PROFILES
+// ══════════════════════════════════════
+function showManage(){
+  renderMgrList();
+  showScreen('manage-screen');
+}
+
+const SWATCHES=['#1a3a5c','#3a1a5c','#1a5c2a','#5c3a1a','#5c1a1a','#1a5c5c','#4a3a1a','#2a4a1a','#1a2a5c','#5c1a3a'];
+const EMOJIS=['🦵','🦴','⭐','🎬','🎭','🏆','🚀','🌿','💎','🎪','🎃','🔥','💀','👾','🤖'];
+
+function renderMgrList(){
+  const list=document.getElementById('mgr-list');
+  list.innerHTML='';
+  profiles.forEach((p,i)=>{
+    const row=document.createElement('div');
+    row.className='manage-row';
+    row.id='mgr-row-'+p.id;
+
+    const swatchHTML=SWATCHES.map(c=>`<div class="color-swatch${p.color===c?' active':''}" style="background:${c}" onclick="setProfileColor('${p.id}','${c}',this)"></div>`).join('');
+    const emojiHTML=EMOJIS.map(e=>`<span style="font-size:18px;cursor:pointer;padding:2px;" onclick="setProfileEmoji('${p.id}','${e}')" title="${e}">${e}</span>`).join('');
+
+    row.innerHTML=`
+      <div class="mrow-avatar" id="mav-${p.id}" style="background:${p.color}">
+        ${p.img?`<img src="${p.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"><span class="av-em" style="display:none">${p.emoji}</span>`:`<span class="av-em">${p.emoji}</span>`}
+      </div>
+      <div class="mrow-info">
+        <input class="mrow-name-input" id="mname-${p.id}" value="${p.name}" placeholder="Profile name" maxlength="20">
+        <div class="mrow-pin-row">
+          <span class="mrow-pin-label">PIN:</span>
+          <input class="mrow-pin-input" id="mpin-${p.id}" type="password" value="${p.pin}" placeholder="None" maxlength="4" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+          <button class="mrow-pin-toggle" onclick="togglePinVis('${p.id}')">Show</button>
+          <span style="font-size:11px;color:var(--muted)">(leave empty = no lock)</span>
+        </div>
+        <div class="mrow-avatar-upload">
+          <label class="av-upload-btn">📷 Profile Pic <input class="av-upload-input" type="file" accept="image/*" onchange="uploadAvatar(event,'${p.id}')"></label>
+          ${p.img?`<button class="av-upload-btn" onclick="clearAvatar('${p.id}')">✕ Remove</button>`:''}
+        </div>
+        <div class="mrow-color-row" id="swatches-${p.id}">${swatchHTML}</div>
+        <div style="margin-top:7px;display:flex;gap:4px;flex-wrap:wrap" id="emojis-${p.id}">${emojiHTML}</div>
+      </div>
+      <button class="mrow-del" onclick="deleteProfile('${p.id}')" title="Delete profile">🗑</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function setProfileColor(id,color,el){
+  const p=getProfile(id); if(!p) return;
+  p.color=color;
+  document.getElementById('mav-'+id).style.background=color;
+  document.querySelectorAll(`#swatches-${id} .color-swatch`).forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setProfileEmoji(id,emoji){
+  const p=getProfile(id); if(!p) return;
+  p.emoji=emoji;
+  if(!p.img){
+    const av=document.getElementById('mav-'+id);
+    av.querySelector('.av-em').textContent=emoji;
+  }
+}
+
+function togglePinVis(id){
+  const inp=document.getElementById('mpin-'+id);
+  inp.type=inp.type==='password'?'text':'password';
+}
+
+function uploadAvatar(e,id){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const p=getProfile(id); if(!p) return;
+    p.img=ev.target.result;
+    renderMgrList();
+  };
+  r.readAsDataURL(f);
+}
+
+function clearAvatar(id){
+  const p=getProfile(id); if(!p) return;
+  p.img=null;
+  renderMgrList();
+}
+
+function deleteProfile(id){
+  if(profiles.length<=1){alert('You need at least one profile!');return;}
+  profiles=profiles.filter(p=>p.id!==id);
+  renderMgrList();
+}
+
+function addProfile(){
+  const id='p'+Date.now();
+  const used=profiles.map(p=>p.color);
+  const color=SWATCHES.find(c=>!used.includes(c))||SWATCHES[0];
+  const emoji=EMOJIS[profiles.length%EMOJIS.length];
+  profiles.push({id,name:'New Profile',emoji,color,pin:'',img:null,imgs:{},links:{}});
+  renderMgrList();
+  setTimeout(()=>{
+    const inp=document.getElementById('mname-'+id);
+    if(inp){inp.focus();inp.select();}
+  },50);
+}
+
+function saveMgr(){
+  // read all inputs back into profiles
+  profiles.forEach(p=>{
+    const ni=document.getElementById('mname-'+p.id);
+    const pi=document.getElementById('mpin-'+p.id);
+    if(ni) p.name=ni.value.trim()||'Profile';
+    if(pi) p.pin=pi.value.trim();
+  });
+  renderProfileSelect();
+}
+
+// ══════════════════════════════════════
+// CARDS + ROWS
+// ══════════════════════════════════════
+function makeCard(idx,wide,prog){
+  const s=shows[idx], bg=BG[idx%BG.length];
+  const ar=wide?'16/9':'2/3';
+  const p=activeProfile();
+  const hasImg=p&&p.imgs&&p.imgs[idx];
+  const div=document.createElement('div');
+  div.className='card'+(wide?' card-wide':'');
+  div.setAttribute('data-idx',idx);
+  div.setAttribute('data-wide',wide?'1':'0');
+  div.setAttribute('data-prog',prog!=null?prog:'');
+  div.innerHTML=`
+    <div class="card-face" style="background:${bg};aspect-ratio:${ar};">
+      ${hasImg?`<img class="thumb" src="${p.imgs[idx]}" alt="">`:''}
+      <span class="emoji-fb" style="${hasImg?'display:none':''}">${s.e}</span>
+      ${idx<3?'<div class="new-badge">New</div>':''}
+      ${prog!=null?`<div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>`:''}
+    </div>
+    <div class="card-overlay">
+      <div class="card-label">${s.label}</div>
+      <div class="card-name">${s.name}</div>
+    </div>
+    <div class="play-btn"><span style="margin-left:2px">▶</span></div>
+    <label class="upload-icon" title="Upload image" onclick="event.stopPropagation()">📷<input class="upload-input" type="file" accept="image/*"></label>
+  `;
+  div.querySelector('.upload-input').addEventListener('change',e=>uploadCardImg(e,idx));
+  div.addEventListener('click',()=>openModal(idx));
+  return div;
+}
+
+function uploadCardImg(e,idx){
+  const f=e.target.files[0]; if(!f) return;
+  const p=activeProfile(); if(!p) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    if(!p.imgs) p.imgs={};
+    p.imgs[idx]=ev.target.result;
+    rebuildCards(idx);
+  };
+  r.readAsDataURL(f);
+}
+
+function rebuildCards(idx){
+  document.querySelectorAll(`.card[data-idx="${idx}"]`).forEach(old=>{
+    const wide=old.getAttribute('data-wide')==='1';
+    const pStr=old.getAttribute('data-prog');
+    const prog=pStr!==''?parseInt(pStr):null;
+    old.replaceWith(makeCard(idx,wide,prog));
+  });
+}
+
+function buildRow(rowId,indices,wide,withProg){
+  const row=document.getElementById(rowId); if(!row) return;
+  row.innerHTML='';
+  indices.forEach(i=>row.appendChild(makeCard(i,wide,withProg?Math.floor(Math.random()*70)+10:null)));
+}
+
+function buildAllRows(){
+  buildRow('cw-row',     [0,1,2,3,4,5],      false,true);
+  buildRow('trending-row',[0,1,2,3,4,5,6,7], true, false);
+  buildRow('new-row',    [4,5,6,7,8,9,10,11],false,false);
+  buildRow('orig-row',   [2,3,4,5,6,7,8,9],  false,false);
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+function openModal(idx){
+  curModalIdx=idx; const s=shows[idx];
+  const p=activeProfile();
+  document.getElementById('modal-title').textContent=s.name;
+  document.getElementById('modal-meta').textContent=`${s.year} · ${s.genre} · ${s.label}`;
+  document.getElementById('modal-desc').textContent=`${s.name} is one of the most binge-worthy titles on Dis-A-Knee+. You already know the vibes fr.`;
+  const art=document.getElementById('modal-art');
+  art.querySelectorAll('img.mimg').forEach(i=>i.remove());
+  const em=document.getElementById('modal-emoji');
+  const pImg=p&&p.imgs&&p.imgs[idx];
+  if(pImg){
+    const im=document.createElement('img');im.className='mimg';im.src=pImg;
+    im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+    art.insertBefore(im,art.firstChild);em.style.display='none';
+  } else {em.style.display='';em.textContent=s.e+'+';}
+  const savedLink=p&&p.links&&p.links[idx]||'';
+  document.getElementById('modal-link-input').value=savedLink;
+  document.getElementById('modal-link-btn').classList.toggle('visible',!!savedLink);
+  document.getElementById('modal').classList.add('open');
+}
+
+function saveLink(){
+  const p=activeProfile(); if(!p||curModalIdx===null) return;
+  const v=document.getElementById('modal-link-input').value.trim();
+  if(!p.links) p.links={};
+  p.links[curModalIdx]=v;
+  document.getElementById('modal-link-btn').classList.toggle('visible',!!v);
+}
+
+function openLink(){
+  const p=activeProfile(); if(!p||curModalIdx===null) return;
+  const u=p.links&&p.links[curModalIdx];
+  if(u) window.open(u,'_blank','noopener,noreferrer');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function bgClose(e){if(e.target.id==='modal')closeModal();}
+function setCat(el){document.querySelectorAll('.cat').forEach(c=>c.classList.remove('active'));el.classList.add('active');}
+
+// ── INIT ──
+renderProfileSelect();
+</script>
+</body>
+</html>
